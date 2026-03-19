@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Surprise for You 💝</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Lato', sans-serif;
+        }
+        /* ─── MAIN BG ─── */
+        
+        body {
+            background: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        /* ─── BUBBLES ─── */
+        
+        .bubbles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                transform: translateY(110vh) scale(0.2);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.1);
+                opacity: 0;
+            }
+        }
+        /* ─── HEARTS RAIN ─── */
+        
+        .hearts-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .heart-fall {
+            position: absolute;
+            top: -30px;
+            animation: heartDrop linear forwards;
+            opacity: 0.7;
+        }
+        
+        @keyframes heartDrop {
+            to {
+                transform: translateY(110vh) rotate(20deg);
+                opacity: 0;
+            }
+        }
+        /* ─── SCREENS ─── */
+        
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+            background: rgba(15, 0, 12, 0.55);
+            backdrop-filter: blur(3px);
+            opacity: 0;
+            transition: opacity 0.9s ease;
+            pointer-events: none;
+            overflow-y: auto;
+            z-index: 1;
+        }
+        
+        .screen.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.6em, 5vw, 3em);
+            text-shadow: 0 0 24px rgba(255, 105, 180, 0.9);
+            margin-bottom: 14px;
+            color: #fff;
+        }
+        
+        h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.3em, 4vw, 2.2em);
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.8);
+            margin-bottom: 14px;
+            color: #fff;
+        }
+        
+        p {
+            max-width: 560px;
+            width: 90%;
+            font-size: clamp(0.88em, 2.2vw, 1.1em);
+            line-height: 1.75;
+            color: rgba(255, 255, 255, 0.92);
+        }
+        /* ─── ICONS ─── */
+        
+        .icon-img {
+            width: clamp(90px, 18vw, 160px);
+            height: clamp(90px, 18vw, 160px);
+            margin: 18px auto;
+            cursor: pointer;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 0 16px rgba(255, 105, 180, 0.75));
+            display: block;
+        }
+        
+        .icon-img:hover {
+            transform: scale(1.1) rotate(-4deg);
+        }
+        /* ─── BUTTON ─── */
+        
+        .btn {
+            background: linear-gradient(135deg, #ff69b4, #c2185b);
+            color: white;
+            border: none;
+            padding: clamp(10px, 2vw, 14px) clamp(28px, 5vw, 44px);
+            font-size: clamp(0.95em, 2.2vw, 1.2em);
+            border-radius: 50px;
+            margin-top: 20px;
+            cursor: pointer;
+            font-family: 'Lato', sans-serif;
+            letter-spacing: 0.5px;
+            box-shadow: 0 5px 22px rgba(255, 105, 180, 0.55);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: scale(1.06);
+            box-shadow: 0 8px 28px rgba(255, 105, 180, 0.75);
+        }
+        /* ─── MEMORY GAME ─── */
+        
+        #memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: clamp(8px, 2vw, 14px);
+            margin: 16px auto;
+            width: min(360px, 90vw);
+        }
+        
+        .card {
+            aspect-ratio: 1;
+            perspective: 800px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front,
+        .card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.4em, 4vw, 2em);
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.28), rgba(180, 30, 100, 0.28));
+            border: 1.5px solid rgba(255, 105, 180, 0.4);
+            color: rgba(255, 255, 255, 0.45);
+        }
+        
+        .card-front {
+            background: rgba(255, 240, 248, 0.95);
+            transform: rotateY(180deg);
+            border: 2px solid #ff69b4;
+        }
+        
+        .card.matched .card-front {
+            background: rgba(255, 210, 235, 0.95);
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.6);
+        }
+        /* ─── FINAL SCREEN ─── */
+        
+        .pandas {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .pandas img {
+            width: clamp(44px, 8vw, 72px);
+            filter: drop-shadow(0 0 8px rgba(255, 105, 180, 0.6));
+        }
+        /* ─── SCROLLBAR ─── */
+        
+        .screen::-webkit-scrollbar {
+            width: 3px;
+        }
+        
+        .screen::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .screen::-webkit-scrollbar-thumb {
+            background: rgba(255, 105, 180, 0.4);
+            border-radius: 2px;
+        }
+        /* ─── REPLY OVERLAY ─── */
+        
+        .reply-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .reply-box {
+            background: rgba(40, 0, 25, 0.95);
+            border: 1px solid rgba(255, 105, 180, 0.4);
+            border-radius: 20px;
+            padding: 32px 28px;
+            text-align: center;
+            max-width: 320px;
+            width: 88%;
+            box-shadow: 0 0 40px rgba(255, 105, 180, 0.3);
+        }
+        
+        .reply-box .big-heart {
+            font-size: 2.5em;
+            margin-bottom: 12px;
+        }
+        
+        .reply-box p {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1em;
+            line-height: 1.7;
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .reply-close {
+            margin-top: 18px;
+            cursor: pointer;
+            background: rgba(255, 105, 180, 0.25);
+            border: 1px solid rgba(255, 105, 180, 0.4);
+            color: white;
+            padding: 8px 22px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-family: 'Lato', sans-serif;
+            transition: background 0.2s;
+        }
+        
+        .reply-close:hover {
+            background: rgba(255, 105, 180, 0.45);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bubbles" id="bubbles"></div>
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <!-- Screen 1: Memory Game -->
+    <div id="screen1" class="screen active">
+        <h1>A Little Game for You 🎁</h1>
+        <p style="margin-bottom:4px">Flip 2 of the same cards to win! 😏</p>
+        <div id="memory-game"></div>
+    </div>
+
+    <!-- Screen 2: Gift -->
+    <div id="screen2" class="screen">
+        <h2>Surprise for You 🎉</h2>
+        <img src="https://custom-doodle.com/wp-content/uploads/doodle/christmas-gift/christmas-gift-doodle.gif" class="icon-img" onclick="openGift()" alt="gift">
+        <p>Close your eyes, make a wish,<br>and then open the gift! 🥰</p>
+        <button class="btn" onclick="openGift()">Open Gift 🎀</button>
+    </div>
+
+    <!-- Screen 3: I Love You -->
+    <div id="screen3" class="screen">
+        <h1>I wish You ✉️</h1>
+        <img src="https://www.thedalucia.com/wp-content/uploads/2021/10/55ef99_32a9630354b745319aaca854154573a0_mv2.gif" class="icon-img" onclick="showEnvelope()" alt="heart">
+        <p>Something special is waiting for you...</p>
+        <button class="btn" onclick="showEnvelope()">Next 💌</button>
+    </div>
+    <!-- Screen 4: Envelope -->
+    <div id="screen4" class="screen">
+        <h2>Special Message for You 💕</h2>
+        <img src="https://media.baamboozle.com/uploads/images/19949/8fee063e-a2a3-4efd-88f8-2cf2d9a208b9.gif" class="icon-img" onclick="openEnvelope()" alt="envelope">
+        <button class="btn" onclick="openEnvelope()">message ✉️</button>
+    </div>
+
+    <!-- Screen 5: Final -->
+    <div id="screen5" class="screen">
+        <div class="pandas">
+            <img src="https://i.pinimg.com/originals/57/55/58/5755588e2331f32d9575d25df293395f.gif" alt="tonton">
+            <img src="https://i.pinimg.com/originals/54/ef/2e/54ef2ed0427606019a804dea787a78dc.gif" alt="tonton">
+        </div>
+        <h2>Happy birtday Day! 🎂❤️</h2>
+        <p>
+            Let's celebrate this day of love, okay 🥰<br>May our love always grow<br> and every step is made easier in<br> our relationship and happiness<br> always accompanies us both 😍💕<br><br> Hopefully on this Valentine's Day, we<br> will be closer,
+            understand each other more,
+            <br> and trust each other more.<br> Whatever we dream of together,<br> slowly hopefully one by one can<br> come true in the best way, okay 🥺❤️<br><br> Keep up the spirit to live the day,<br> never be afraid to fail, okay,<br>I always support
+            you and love <br>you here forever 🥰✨<br><br> —— =♡<br>
+            <em>Happy Love Day 💖 &amp; Have a Romantic Valentine's!</em>
+        </p>
+        <button class="btn" onclick="replyLove()">Please reply me 💌</button>
+    </div>
+
+    <audio id="bgm" loop>
+    <source src="love u less-mc.mp3" type="audio/mpeg">
+  </audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Bubbles floating
+            function createBubble() {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.left = Math.random() * 100 + 'vw';
+                bubble.style.width = bubble.style.height = (10 + Math.random() * 40) + 'px';
+                bubble.style.animationDuration = (10 + Math.random() * 10) + 's';
+                document.getElementById('bubbles').appendChild(bubble);
+                setTimeout(() => bubble.remove(), 20000);
+            }
+            setInterval(createBubble, 800);
+
+            // Music on first interaction
+            document.body.addEventListener('click', () => {
+                document.getElementById('bgm').play().catch(() => {});
+            }, {
+                once: true
+            });
+
+            // Memory Game
+            const emojis = ['❤️', '💕', '😘', '🎀', '🥰', '✨']; // you can add more pairs
+            let cardsArray = [...emojis, ...emojis];
+            cardsArray.sort(() => Math.random() - 0.5);
+
+            const gameDiv = document.getElementById('memory-game');
+            let flippedCards = [];
+            let matched = 0;
+
+            cardsArray.forEach((emoji) => {
+                const card =
+                    document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+    <div class="card-inner">
+        <div class="card-front">${emoji}</div>
+        <div class="card-back">?</div>
+    </div>
+`;
+                card.dataset.emoji = emoji;
+                card.addEventListener('click', () => flip(card));
+                gameDiv.appendChild(card);
+            });
+
+            function flip(card) {
+                if (flippedCards.length < 2 && !card.classList.contains('flipped') && !card.classList.contains('matched')) {
+                    card.classList.add('flipped');
+                    flippedCards.push(card);
+                    if (flippedCards.length === 2) {
+                        setTimeout(check, 900);
+                    }
+                }
+            }
+
+            function check() {
+                const [c1, c2] = flippedCards;
+
+                if (c1.dataset.emoji === c2.dataset.emoji) {
+                    // ✅ Match → keep them flipped
+                    c1.classList.add('matched');
+                    c2.classList.add('matched');
+                    matched += 2;
+
+                    if (matched === cardsArray.length) {
+                        setTimeout(() => {
+                            document.getElementById('screen1').classList.remove('active');
+                            document.getElementById('screen2').classList.add('active');
+                        }, 1500);
+                    }
+                } else {
+                    // ❌ Not match → flip back
+                    flippedCards.forEach(c => c.classList.remove('flipped'));
+                }
+
+                flippedCards = [];
+            }
+
+
+            // Sequence functions (these should be global so buttons can call them)
+            window.openGift = function() {
+                document.getElementById('screen2').classList.remove('active');
+                document.getElementById('screen3').classList.add('active');
+            };
+
+            window.showEnvelope = function() {
+                document.getElementById('screen3').classList.remove('active');
+                document.getElementById('screen4').classList.add('active');
+            };
+
+            window.openEnvelope = function() {
+                document.getElementById('screen4').classList.remove('active');
+                document.getElementById('screen5').classList.add('active');
+            };
+
+        });
+
+
+        function replyLove() {
+            const username = "Weneedthemoney";
+            // no @
+            const message = "I just saw your surprise 💖 Thank you so much! I love you too 😘";
+
+            const URL = `https://t.me/${username}?text=${encodeURIComponent(message)}`;
+
+            // Open Telegram correctly
+            window.open(URL, "_blank");
+
+            // Copy message
+            navigator.clipboard.writeText(message).catch(() => {});
+
+            // Show popup
+            alert(`Open Telegram💬 Send this message:
+
+                $ {
+                    message
+                }
+
+                Waiting
+                for you😘`);
+        }
+
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (isMobile) {
+            // Try open Telegram app
+            window.location.href = appURL;
+
+            setTimeout(() => {
+                // If app didn't open → fallback to browser
+                window.open(webURL, "_blank");
+            }, 1200);
+        } else {
+            // Desktop → open browser directly
+            window.open(webURL, "_blank");
+        }
+
+        // Copy message
+        navigator.clipboard.writeText(sweetReply).catch(() => {});
+    </script>
+
+</body>
+
+</html>
